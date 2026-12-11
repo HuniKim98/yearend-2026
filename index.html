@@ -508,6 +508,8 @@ td{border-bottom:1px solid var(--line)}
  .cnt{margin-top:12px;gap:12px}.rk{margin-top:12px;padding:12px 16px}
  #s-snack .grid2>.card:last-child,#s-cap .grid2>.card:last-child{align-self:start}
 }
+.rst.armed{background:var(--t1);border-color:var(--t1);color:#fff}
+nav .rst{margin-left:auto}
 </style>
 
 <script>
@@ -561,7 +563,7 @@ const go=i=>{cur=(i+SCR.length)%SCR.length;const id=SCR[cur][0];
 document.documentElement.classList.toggle('lock',id==='home');document.documentElement.style.setProperty('--navh',$('#nav').offsetHeight+'px');
  if(GAMES.some(g=>g.k===id)&&!S.op[id]){S.op[id]=1;save();orderR()}
  if(id==='board')board();if(typeof __how==='function')__how(id);fit();window.scrollTo(0,0)};
-$('#nav').innerHTML=SCR.map((s,i)=>`<a href="#${s[0]}" data-i="${i}">${s[1]}</a>`).join('')+'<span class="sp"></span><button id="fs">전체화면</button>';
+$('#nav').innerHTML=SCR.map((s,i)=>`<a href="#${s[0]}" data-i="${i}">${s[1]}</a>`).join('')+'<span class="sp"></span><button id="resetNav" class="rst">전체 초기화</button><button id="fs">전체화면</button>';
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a[data-i]');if(a){e.preventDefault();go(+a.dataset.i)}});
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -689,8 +691,10 @@ const board=()=>{const t=totals(),max=1500;const lead=Math.max(...t);
  $('#leader').textContent=lead?`지금 선두: ${t.map((v,i)=>v===lead?S.teams[i]:null).filter(Boolean).join(', ')}`:'누가 탑을 찍을까';
  const fr=rankFrom(t);
  $('#sbt').innerHTML=`<thead><tr><th>조</th>${GAMES.map((g,i)=>`<th class="n">${S.op[g.k]?(i+1)+'. '+g.n:'게임 '+(i+1)}</th>`).join('')}<th class="n">합계</th><th class="n">순위</th></tr></thead><tbody>${[0,1,2,3].map(i=>`<tr><td style="white-space:nowrap"><i class="dot" style="background:${C[i]}"></i> ${T(i)}</td>${GAMES.map(g=>{const r=(S.ranks[g.k]||[])[i];return `<td class="n">${r?PTS[r]+'<span class="mut" style="font-size:13px"> ('+r+'위)</span>':'–'}</td>`}).join('')}<td class="n"><b>${t[i].toLocaleString()}</b></td><td class="n"><b>${fr[i]}위</b></td></tr>`).join('')}</tbody>`};
-let rc=0;$('#resetAll').onclick=e=>{if(!rc){rc=1;e.target.textContent='한 번 더 누르면 초기화';setTimeout(()=>{rc=0;e.target.textContent='전체 초기화'},3000);return}
- const tm=S.teams,pr=S.prep,sl=S.sl;S=def();S.teams=tm;S.prep=pr;S.sl=sl;save();rc=0;e.target.textContent='전체 초기화';refreshTeams();board()};
+const resetAll=b=>{if(b.dataset.armed!=='1'){document.querySelectorAll('#resetNav,#resetAll').forEach(x=>{x.dataset.armed='1';x.textContent='한 번 더 누르면 초기화';x.classList.add('armed')});
+ clearTimeout(resetAll.t);resetAll.t=setTimeout(()=>document.querySelectorAll('#resetNav,#resetAll').forEach(x=>{x.dataset.armed='';x.textContent='전체 초기화';x.classList.remove('armed')}),3000);return}
+ const tm=S.teams;S=def();S.teams=tm;save();location.hash='home';location.reload()};
+$('#resetNav').onclick=e=>resetAll(e.currentTarget);$('#resetAll').onclick=e=>resetAll(e.currentTarget);
 
 /* 진행 방식 인포그래픽 */
 const TC=['#f2b705','#ff5a47','#14b8a6','#8b5cf6'];
