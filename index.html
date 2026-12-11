@@ -175,7 +175,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cap.open{border-style:solid;font-size:clamp(14px,1.6vw,18px);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;font-weight:700;background:var(--wall)}
 .ord{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ord span{display:flex;gap:8px;align-items:center;padding:8px 14px;border-radius:12px;background:var(--wall);font-size:18px}
-.rnd{display:grid;grid-template-columns:70px repeat(4,minmax(0,1fr));gap:8px;align-items:center;margin-top:8px}
+.rnd{display:grid;grid-template-columns:56px repeat(4,minmax(0,1fr));gap:8px;align-items:center;margin-top:8px}.rnd.rh span{font-size:14px;font-weight:500;text-align:center;color:var(--mut)}.rnd.rt{border-top:1px solid var(--line);padding-top:8px}.rnd.rt span{text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}.rnd button{font-variant-numeric:tabular-nums}
 .rnd button.win{color:#1b1c1f;border-color:transparent}
 </style>
 <div class="head"><div><span class="tag">게임 3</span><h2>병뚜껑 날리기</h2></div><div class="meta"><span>조별 2명 × 3라운드</span></div></div>
@@ -190,11 +190,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  <div class="card">
   <ol class="rules">
    <li>정해진 순서대로 조마다 병뚜껑을 튕겨요.</li>
-   <li>지정된 선에 가장 가깝게 붙인 조가 라운드 승리.</li>
+   <li>선에 가까운 순서대로 라운드마다 1등 30점, 2등 20점, 3등 10점.</li><li>3라운드 합계 점수로 최종 순위를 정해요.</li>
    <li>상대 병뚜껑을 밀어내도 돼요.</li>
    <li>선을 넘어가면 탈락.</li>
   </ol>
-  <h3 style="font-size:22px;margin-top:14px">라운드 승리 조</h3>
+  <h3 style="font-size:22px;margin-top:14px">라운드별 순위</h3>
   <div id="rnds"></div>
  </div>
 </div>
@@ -531,7 +531,7 @@ const PREP=[
  ['draw','스케치북, 칠판, 보드마카',''],
  ['cap','병뚜껑 모으기','맥주 3·테이크아웃 커피 2·소주 3·기타 2 (총 10개), 바닥 선 테이프'],
  ['board','화이트보드 확인','과자·암장 게임 정답 작성용']];
-const def=()=>({teams:['1조','2조','3조','4조'],ranks:{},cnt:{climb:[0,0,0,0],snack:[0,0,0,0],song:[0,0,0,0]},prep:{},caps:null,capOpen:[],ord:null,rw:[null,null,null],bk:null,win:{},used:{},sl:[[],[],[],[]],sr:[[],[],[],[]],op:{}});
+const def=()=>({teams:['1조','2조','3조','4조'],ranks:{},cnt:{climb:[0,0,0,0],snack:[0,0,0,0],song:[0,0,0,0]},prep:{},caps:null,capOpen:[],ord:null,rw:[null,null,null],rr:[[0,0,0,0],[0,0,0,0],[0,0,0,0]],bk:null,win:{},used:{},sl:[[],[],[],[]],sr:[[],[],[],[]],op:{}});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem('ye2026')||'{}'))}catch(e){S=def()}
 S.cnt=Object.assign({climb:[0,0,0,0],snack:[0,0,0,0],song:[0,0,0,0]},S.cnt||{});
 const save=()=>{try{localStorage.setItem('ye2026',JSON.stringify(S))}catch(e){}};
@@ -598,7 +598,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.c){const k=b.dataset.c,i=+b.dataset.i;S.cnt[k][i]=Math.max(0,S.cnt[k][i]+ +b.dataset.d);save();renderCnt()}
  if(b.dataset.auto){const k=b.dataset.auto;let v;
   if(k==='climb'||k==='snack')v=S.cnt[k];
-  if(k==='cap')v=[0,1,2,3].map(i=>S.rw.filter(w=>w===i).length);
+  if(k==='cap')v=capTot();
   if(k==='song')v=S.cnt.song;
   if(k==='draw'){const W=S.win,B=S.bk;if(!B||W.fin==null||W.third==null)return;const fl=[W.sf1,W.sf2],r=[4,4,4,4];
    r[W.fin]=1;r[fl.find(x=>x!==W.fin)]=2;r[W.third]=3;const tl=[B.sf1,B.sf2].map((m,j)=>m.find(x=>x!==fl[j]));r[tl.find(x=>x!==W.third)]=4;setRank(k,r);return}
@@ -643,8 +643,15 @@ $('#caps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  const i=+b.dataset.cap;if(!S.capOpen.includes(i)){S.capOpen.push(i);beep(990,.08)}save();caps()});
 const ordR=()=>{$('#ord').innerHTML=S.ord?S.ord.map((t,n)=>`<span><b class="disp" style="font-size:22px">${n+1}</b><i class="dot" style="background:${C[t]}"></i>${T(t)}</span>`).join(''):'<span class="mut">아직 뽑지 않았어요</span>'};
 $('#ordBtn').onclick=()=>{let k=0;const iv=setInterval(()=>{S.ord=shuf([0,1,2,3]);ordR();beep(500+k*40,.05);if(++k>12){clearInterval(iv);save()}},70)};
-const rnds=()=>{$('#rnds').innerHTML=[0,1,2].map(r=>`<div class="rnd"><b>${r+1}R</b>${S.teams.map((t,i)=>`<button data-rw="${r}" data-i="${i}" class="${S.rw[r]===i?'win':''}" style="${S.rw[r]===i?'background:'+C[i]:''}">${T(i)}</button>`).join('')}</div>`).join('')+'<p class="mut" style="font-size:13px;margin:8px 0 0">라운드 승리 수로 자동 계산돼요. 동점이면 순위를 직접 골라주세요.</p>'};
-$('#rnds').addEventListener('click',e=>{const b=e.target.closest('[data-rw]');if(!b)return;const r=+b.dataset.rw,i=+b.dataset.i;S.rw[r]=S.rw[r]===i?null:i;save();rnds()});
+const RP={1:30,2:20,3:10};
+const capTot=()=>[0,1,2,3].map(i=>S.rr.reduce((a,r)=>a+(RP[r[i]]||0),0));
+const rnds=()=>{if(!Array.isArray(S.rr)||S.rr.length!==3)S.rr=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];const tot=capTot();
+ $('#rnds').innerHTML=`<div class="rnd rh"><span></span>${S.teams.map((t,i)=>`<span><i class="dot" style="background:${C[i]}"></i> ${T(i)}</span>`).join('')}</div>`+
+ [0,1,2].map(r=>`<div class="rnd"><b>${r+1}R</b>${[0,1,2,3].map(i=>{const v=S.rr[r][i];return `<button data-rr="${r}" data-i="${i}" class="${v?'win':''}">${v?v+'등 · '+RP[v]+'점':'–'}</button>`}).join('')}</div>`).join('')+
+ `<div class="rnd rt"><b>합계</b>${tot.map(v=>`<span>${v}점</span>`).join('')}</div>`+
+ '<p class="mut" style="font-size:13px;margin:8px 0 0">칸을 누를 때마다 1등 → 2등 → 3등 → 비움 순서로 바뀌고, 같은 라운드에서 이미 정해진 등수는 건너뛰어요. 순위 확정의 자동 계산은 합계 점수로 정해요.</p>'};
+$('#rnds').addEventListener('click',e=>{const b=e.target.closest('[data-rr]');if(!b)return;const r=+b.dataset.rr,i=+b.dataset.i,row=S.rr[r];let v=(row[i]+1)%4;
+ while(v&&row.some((x,j)=>j!==i&&x===v))v=(v+1)%4;row[i]=v;if(v)beep(880,.06);save();rnds()});
 
 /* 4 그림퀴즈 */
 const bk=()=>{const B=S.bk,W=S.win;{const r=$('#bRes');if(r)r.innerHTML=B?`예선 1R ${T(B.sf1[0])} vs ${T(B.sf1[1])} · 예선 2R ${T(B.sf2[0])} vs ${T(B.sf2[1])}`:'';}if(!B){$('#bracket').innerHTML='<div class="card mut" style="grid-column:1/-1">대진 추첨을 누르면 4개 조가 예선 1R·2R로 나뉘어요.</div>';return}
@@ -729,7 +736,7 @@ cap:[
  {t:'정해진 순서대로 병뚜껑을 튕겨요',s:FLOOR+G(110,200,CAP(TC[0]),'mv',.7,'--x:440px;--t:1s')+TX(110,290,'튕기기!',.2,24)},
  {t:'상대 병뚜껑을 밀어내도 돼요',s:FLOOR+G(560,200,CAP(TC[1]),'mv',1.32,'--x:-20px;--y:100px;--t:.7s')+G(100,200,CAP(TC[0]),'mv',.5,'--x:400px;--t:.9s')+TX(330,320,'밀어내기 OK',1.9,30)},
  {t:'선을 넘어가면 탈락',s:FLOOR+G(100,200,CAP(TC[3]),'mv',.4,'--x:610px;--t:1s')+G(710,200,`<path d="M-26 -26 L26 26 M26 -26 L-26 26" stroke="${TC[1]}" stroke-width="11" stroke-linecap="round"/>`,'pop',1.5)+TX(330,320,'탈락!',1.7,34,TC[1])},
- {t:'선에 가장 가까운 조가 라운드 승리 (조별 2명 × 3라운드)',s:FLOOR+[[540,110,0],[500,190,1],[582,265,2],[450,300,3]].map(([x,y,i])=>G(x,y,CAP(TC[i]),'pop',i*.15)).join('')+G(582,222,`<path d="M-22 10 L-22 -10 L-11 0 L0 -16 L11 0 L22 -10 L22 10 Z" fill="${TC[0]}" stroke="currentColor" stroke-width="2"/>`,'pop',1.1)+TX(690,272,'승리!',1.3,28)+TX(250,180,'가장 가까운 조',1.6,26)}],
+ {t:'선에 가까운 순서대로 1·2·3등에게 30·20·10점, 3라운드 합계로 순위',s:FLOOR+[[540,110,0],[500,190,1],[582,265,2],[450,300,3]].map(([x,y,i])=>G(x,y,CAP(TC[i]),'pop',i*.15)).join('')+G(582,222,`<path d="M-22 10 L-22 -10 L-11 0 L0 -16 L11 0 L22 -10 L22 10 Z" fill="${TC[0]}" stroke="currentColor" stroke-width="2"/>`,'pop',1.1)+TX(690,272,'1등 +30',1.3,26)+TX(430,118,'2등 +20',1.5,22)+TX(390,198,'3등 +10',1.7,22)+TX(200,180,'선에 가까운 순서',1.9,24)}],
 draw:[
  {t:'마지막 주자만 빼고 모두 제시어를 함께 봐요',s:[0,1,2,3,4].map(i=>P(150+i*100,355,TC[1],'pop',i*.08)+LN(`M${150+i*100} 300 L400 128`,.8+i*.12,.5,'stroke-dasharray:1;stroke-width:2;opacity:.5')).join('')+G(650,355,PB('#8f8a84'),'pop',.4)+G(400,90,`<rect x="-100" y="-36" width="200" height="72" rx="14" fill="currentColor"/><text text-anchor="middle" y="12" class="ht" font-size="34" style="fill:var(--bg)">기린</text>`,'pop',.3)+BB(660,245,'안 봐요',1.7)},
  {t:'첫 번째 주자부터 5초씩 한 그림에 이어 그려요',d:7.5,s:[0,1,2,3,4].map(i=>P(150+i*100,355,TC[1],'',0)).join('')+G(650,355,PB('#8f8a84'),'',0)+`<g transform="translate(150 200)"><g class="ha rl" style="--d:.2s">${BOOK(ALP(true))}<text text-anchor="middle" y="-56" class="ht" font-size="22">5초씩</text></g></g>`},
