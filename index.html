@@ -143,24 +143,27 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <!-- 2 과자 -->
 <section class="scr" id="s-snack">
 <style>
-.snacks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+.snrow{display:grid;grid-template-columns:64px repeat(5,minmax(0,1fr));gap:8px;align-items:center;margin-top:8px}.snrow>span{display:flex;gap:6px;align-items:center;font-weight:700;font-size:15px;white-space:nowrap}#snacks{margin-top:8px}.snrow .snack{width:min(100%,clamp(48px,8.5vh,76px));justify-self:center;font-size:clamp(12px,1.7vh,16px)}#s-snack .rules{margin-top:16px;font-size:16px}
 .snack{aspect-ratio:1;border-radius:50%;border:none;padding:0;min-height:0;white-space:nowrap;letter-spacing:-.04em;font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;font-size:clamp(12px,1.5vw,20px);background:var(--wall);color:var(--mut)}
 .snack.open{background:var(--t0);color:#1b1c1f}
 </style>
 <div class="head"><div><span class="tag">게임 2</span><h2>과자 맞추기</h2></div></div>
-<div class="grid2">
+<div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)">
  <div class="card">
   <div class="timer" id="t-snack">10:00</div>
   <div class="row" style="margin-top:10px"><button class="pri" data-ts="snack" data-sec="600">10분 상의 시작</button><button data-tr="snack" data-sec="600">리셋</button></div>
-  <div class="snacks" id="snacks"></div>
-  <p class="mut" style="font-size:14px">동그라미를 누르면 정답이 하나씩 공개돼요.</p>
- </div>
- <div class="card"><ol class="rules">
+  <ol class="rules">
   <li>과자 5종을 가루로 만들어 섞어요.</li>
   <li>참가자는 맛을 보고 어떤 과자가 들어 있는지 추측해요.</li>
   <li>10분 동안 조원끼리 상의한 뒤 화이트보드에 정답을 적어요.</li>
   <li>맞힌 과자 수가 가장 많은 조가 승리.</li>
- </ol></div>
+ </ol>
+ </div>
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">정답 공개</h3><div class="row"><button id="snAll">모두 공개</button><button id="snShuf">순서 다시 섞기</button></div></div>
+  <div id="snacks"></div>
+  <p class="mut" style="font-size:13px;margin:8px 0 0">동그라미를 누르면 하나씩 공개돼요. 정답은 모든 조가 같고, 조마다 순서만 달라요.</p>
+ </div>
 </div>
 <div data-cnt="snack"></div>
 <div data-rank="snack"></div>
@@ -638,8 +641,14 @@ $('#cAns').onclick=()=>{gAns=!gAns;if(gAns){clearInterval(TM.climb);beep(990,.15
 $('#cNext').onclick=()=>gGo(gi+1);$('#cPrev').onclick=()=>gGo(gi-1);
 
 /* 2 과자 */
-$('#snacks').innerHTML=SNACKS.map((s,i)=>`<button class="snack" data-s="${i}">?</button>`).join('');
-$('#snacks').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const o=b.classList.toggle('open');b.textContent=o?SNACKS[b.dataset.s]:'?'});
+const snOk=()=>Array.isArray(S.snOrd)&&S.snOrd.length===4&&S.snOrd.every(r=>r.length===SNACKS.length);
+const snShuffle=()=>{S.snOrd=[0,1,2,3].map(()=>shuf(SNACKS.map((_,i)=>i)));S.snOpen=[[],[],[],[]];save()};
+const snR=()=>{if(!snOk())snShuffle();S.snOpen=S.snOpen||[[],[],[],[]];
+ $('#snacks').innerHTML=[0,1,2,3].map(t=>`<div class="snrow"><span><i class="dot" style="background:${C[t]}"></i>${T(t)}</span>${S.snOrd[t].map((si,n)=>{const o=S.snOpen[t].includes(n);return `<button class="snack ${o?'open':''}" data-sn="${t}:${n}">${o?SNACKS[si]:n+1}</button>`}).join('')}</div>`).join('');
+ const all=S.snOpen.every(r=>r.length===SNACKS.length);$('#snAll').textContent=all?'모두 가리기':'모두 공개'};
+$('#snacks').addEventListener('click',e=>{const b=e.target.closest('[data-sn]');if(!b)return;const[t,n]=b.dataset.sn.split(':').map(Number);const o=S.snOpen[t];const k=o.indexOf(n);k<0?o.push(n):o.splice(k,1);save();snR()});
+$('#snAll').onclick=()=>{const all=S.snOpen.every(r=>r.length===SNACKS.length);S.snOpen=[0,1,2,3].map(()=>all?[]:SNACKS.map((_,i)=>i));save();snR()};
+let snArm=0;$('#snShuf').onclick=e=>{if(!snArm){snArm=1;e.target.textContent='한 번 더 누르면 섞기';setTimeout(()=>{snArm=0;e.target.textContent='순서 다시 섞기'},3000);return}snArm=0;e.target.textContent='순서 다시 섞기';snShuffle();snR()};
 
 /* 3 병뚜껑 */
 const POOL=['아이언','브론즈','실버','골드','플래티넘','에메랄드','다이아','챌린저'];
@@ -794,7 +803,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hc],[data-
   nxt.onload=()=>{nxt.classList.add('on');ims[t.cur].classList.remove('on');t.cur=1-t.cur};nxt.src=PH[nx++%PH.length]};
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(SCR[cur][0]==='home')swap()},700);}
 
-const refreshTeams=()=>{renderRanks();renderCnt();ordR();rnds();bk();songs();if(SCR[cur][0]==='board')board()};
+const refreshTeams=()=>{snR();renderRanks();renderCnt();ordR();rnds();bk();songs();if(SCR[cur][0]==='board')board()};
 caps();refreshTeams();showPhoto();new MutationObserver(m=>{if(m.some(r=>r.type==='attributes'||!(r.target.classList&&r.target.classList.contains('timer'))))fit()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 const start=SCR.findIndex(s=>s[0]===location.hash.slice(1));go(start>=0?start:0);
 }
