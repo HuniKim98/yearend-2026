@@ -169,8 +169,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <!-- 3 병뚜껑 -->
 <section class="scr" id="s-cap">
 <style>
-.caps{display:grid;max-width:560px;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
-@media(max-width:700px){.caps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.caps{display:grid;max-width:720px;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:700px){.caps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cap{aspect-ratio:1;border-radius:50%;border:3px dashed var(--line);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;font-size:clamp(22px,3vw,34px);background:var(--card);padding:0}
 .cap.open{border-style:solid;font-size:clamp(14px,1.6vw,18px);font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif;font-weight:700;background:var(--wall)}
 .ord{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -524,7 +524,7 @@ const PTS={1:300,2:200,3:100,4:50};
 const GAMES=[
  {k:'climb',n:'암장 맞추기',m:'약 15분',p:'국내 암장 벽 사진 (1인당 3~5장)'},
  {k:'snack',n:'과자 맞추기',m:'약 10분',p:'과자 5종 가루, 화이트보드'},
- {k:'cap',n:'병뚜껑 날리기',m:'20~30분',p:'병뚜껑 6개 (아이언·브론즈·실버·골드·플래티넘·다이아), 선 테이프'},
+ {k:'cap',n:'병뚜껑 날리기',m:'20~30분',p:'병뚜껑 8개 (아이언~챌린저), 선 테이프'},
  {k:'draw',n:'릴레이 그림퀴즈',m:'약 15분',p:'스케치북, 칠판, 보드마카'},
  {k:'song',n:'노래 맞추기',m:'약 20분',p:'조별 15곡 플레이리스트, 스피커'}];
 const SCR=[['home','표지'],...GAMES.map((g,i)=>[g.k,'게임 '+(i+1)]),['board','점수판']];
@@ -536,7 +536,7 @@ const PREP=[
  ['song','플레이리스트 5곡 추가','기존 10곡 + 5곡 = 조별 15곡'],
  ['snack','과자 5종 준비','쿠쿠다스·에이스·칙촉·새우깡·예감, 가루로 만들어 섞기'],
  ['draw','스케치북, 칠판, 보드마카',''],
- ['cap','병뚜껑 모으기','아이언·브론즈·실버·골드·플래티넘·다이아 (총 6개), 바닥 선 테이프'],
+ ['cap','병뚜껑 모으기','아이언·브론즈·실버·골드·플래티넘·에메랄드·다이아·챌린저 (총 8개), 바닥 선 테이프'],
  ['board','화이트보드 확인','과자·암장 게임 정답 작성용']];
 const def=()=>({teams:['1조','2조','3조','4조'],ranks:{},cnt:{climb:[0,0,0,0],snack:[0,0,0,0],song:[0,0,0,0]},prep:{},caps:null,capOpen:[],ord:null,rw:[null,null,null],rr:[[0,0,0,0],[0,0,0,0],[0,0,0,0]],bk:null,win:{},used:{},sl:[[],[],[],[]],sr:[[],[],[],[]],op:{}});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem('ye2026')||'{}'))}catch(e){S=def()}
@@ -642,7 +642,7 @@ $('#snacks').innerHTML=SNACKS.map((s,i)=>`<button class="snack" data-s="${i}">?<
 $('#snacks').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const o=b.classList.toggle('open');b.textContent=o?SNACKS[b.dataset.s]:'?'});
 
 /* 3 병뚜껑 */
-const POOL=['아이언','브론즈','실버','골드','플래티넘','다이아'];
+const POOL=['아이언','브론즈','실버','골드','플래티넘','에메랄드','다이아','챌린저'];
 const caps=()=>{if(!S.caps||S.caps.length!==POOL.length||S.caps.some(c=>!POOL.includes(c))){S.caps=shuf(POOL);S.capOpen=[];save()}
  $('#caps').innerHTML=S.caps.map((c,i)=>{const o=S.capOpen.includes(i);return `<button class="cap ${o?'open':''}" data-cap="${i}">${o?c:i+1}</button>`}).join('')+`<button data-capre style="grid-column:1/-1">병뚜껑 다시 섞기</button>`};
 $('#caps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -740,7 +740,7 @@ snack:[
  {t:'10분 동안 조원끼리 상의해요',s:RG(400,150,80,3,'10:00',.3)+[0,1,2,3].map(i=>TMS(130+i*180,370,i)).join('')},
  {t:'화이트보드에 정답 작성, 많이 맞힌 조 승리',s:`<path d="M250 330 L225 385 M550 330 L575 385" class="hl" style="stroke-width:6"/><rect x="200" y="40" width="400" height="300" rx="10" fill="currentColor"/><rect x="212" y="52" width="376" height="276" rx="4" fill="#fbfaf7"/><rect x="470" y="334" width="60" height="8" rx="3" fill="#3a7bd5"/>`+[0,1,2,3,4].map(i=>G(400,96+i*56,`<text x="-90" class="ht" font-size="24" style="fill:#1b1c1f">정답 ${i+1}</text><text x="80" text-anchor="middle" class="ht" font-size="28" style="fill:${[1,1,0,1,0][i]?TC[2]:TC[1]}">${[1,1,0,1,0][i]?'O':'X'}</text>`,'up',.3+i*.35)).join('')+TX(700,200,'3개 정답!',2.3,34)}],
 cap:[
- {t:'조 대표 중 나이가 가장 많은 사람부터 숫자를 골라요',s:Array.from({length:6},(_,i)=>`<g transform="translate(${150+i*100} 190)">${i===2?`<g class="ha fout" style="--d:1.1s"><circle r="30" class="hw" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5"/><text text-anchor="middle" y="9" class="ht" font-size="28">3</text></g><g class="ha pop" style="--d:1.4s">${CAP('#cd7f32','브론즈')}</g>`:`<circle r="30" class="hw" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5"/><text text-anchor="middle" y="9" class="ht" font-size="28">${i+1}</text>`}</g>`).join('')+P(350,345,TC[3],'pop',.2)+BB(350,270,'3번!',.6)+TX(560,330,'병뚜껑은 무작위로 지급',1.8,24)},
+ {t:'조 대표 중 나이가 가장 많은 사람부터 숫자를 골라요',s:Array.from({length:8},(_,i)=>`<g transform="translate(${120+i*80} 190)">${i===2?`<g class="ha fout" style="--d:1.1s"><circle r="30" class="hw" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5"/><text text-anchor="middle" y="9" class="ht" font-size="28">3</text></g><g class="ha pop" style="--d:1.4s">${CAP('#cd7f32','브론즈')}</g>`:`<circle r="30" class="hw" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5"/><text text-anchor="middle" y="9" class="ht" font-size="28">${i+1}</text>`}</g>`).join('')+P(280,345,TC[3],'pop',.2)+BB(280,270,'3번!',.6)+TX(560,330,'병뚜껑은 무작위로 지급',1.8,24)},
  {t:'사다리 타기로 순서를 정해요',d:4.5,s:[250,350,450,550].map((x,i)=>`<path d="M${x} 70 V320" class="hl"/><circle cx="${x}" cy="52" r="14" fill="${TC[i]}"/><text x="${x}" y="364" text-anchor="middle" class="ht" font-size="26">${i+1}</text>`).join('')+[[250,120],[350,170],[450,140],[250,230],[450,260],[350,290]].map(([x,y])=>`<path d="M${x} ${y} H${x+100}" class="hl"/>`).join('')+LN('M250 70 V120 H350 V170 H450 V260 H550 V320',.4,2.2,`stroke:${TC[0]};stroke-width:9`)+G(620,330,`<text class="ht" font-size="22">→ 4번째</text>`,'pop',2.8)},
  {t:'정해진 순서대로 병뚜껑을 튕겨요',s:FLOOR+G(110,200,CAP(TC[0]),'mv',.7,'--x:440px;--t:1s')+TX(110,290,'튕기기!',.2,24)},
  {t:'상대 병뚜껑을 밀어내도 돼요',s:FLOOR+G(560,200,CAP(TC[1]),'mv',1.32,'--x:-20px;--y:100px;--t:.7s')+G(100,200,CAP(TC[0]),'mv',.5,'--x:400px;--t:.9s')+TX(330,320,'밀어내기 OK',1.9,30)},
