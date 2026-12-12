@@ -523,13 +523,13 @@ const GAMES=[
  {k:'draw',n:'릴레이 그림퀴즈',m:'약 15분',p:'스케치북, 칠판, 보드마카'},
  {k:'song',n:'노래 맞추기',m:'약 20분',p:'조별 15곡 플레이리스트, 스피커'}];
 const SCR=[['home','표지'],...GAMES.map((g,i)=>[g.k,'게임 '+(i+1)]),['board','점수판']];
-const SNACKS=['쿠쿠다스','에이스','오예스','새우깡','예감'];
+const SNACKS=['쿠쿠다스','에이스','칙촉','새우깡','예감'];
 const WORDS={sf1:['동물',['미어캣','코알라','라쿤','부엉이','알파카']],sf2:['음식',['팥빙수','감바스','마라탕','간장게장','해물파전']],third:['감정',['설렘','후회','불안','질투','뿌듯함']],fin:['영화',['타이타닉','겨울왕국','해리포터','아바타','파묘']]};
 const MN={sf1:'예선 1R',sf2:'예선 2R',third:'3·4위전',fin:'결승'};
 const PREP=[
  ['climb','암장 사진 고르고 공유','허은혜(경기)·하상균(서울)·김범수(서울)·김영훈(원정), 1인당 3~5장, 확대+전체 사진'],
  ['song','플레이리스트 5곡 추가','기존 10곡 + 5곡 = 조별 15곡'],
- ['snack','과자 5종 준비','쿠쿠다스·에이스·오예스·새우깡·예감, 가루로 만들어 섞기'],
+ ['snack','과자 5종 준비','쿠쿠다스·에이스·칙촉·새우깡·예감, 가루로 만들어 섞기'],
  ['draw','스케치북, 칠판, 보드마카',''],
  ['cap','병뚜껑 모으기','맥주 3·테이크아웃 커피 2·소주 3·기타 2 (총 10개), 바닥 선 테이프'],
  ['board','화이트보드 확인','과자·암장 게임 정답 작성용']];
@@ -716,7 +716,7 @@ const CX=i=>151+(i%5)*102,CY=i=>70+Math.floor(i/5)*82;
 const CELL=(i,f,lb,cls,d)=>`<rect x="${CX(i)}" y="${CY(i)}" width="90" height="70" rx="12" class="hw" stroke="currentColor" stroke-width="2"/>${f?G(0,0,`<rect x="${CX(i)}" y="${CY(i)}" width="90" height="70" rx="12" fill="${f}"/><text x="${CX(i)+45}" y="${CY(i)+54}" text-anchor="middle" class="ht" font-size="17" style="fill:#1b1c1f">${lb}</text>`,cls,d):''}<text x="${CX(i)+12}" y="${CY(i)+26}" class="ht" font-size="20">${i+1}</text>`;
 const PAT=[1,0,1,0,1,1,0,1,1,1,0,1,1,0,1];
 const BOWL=`<ellipse cx="400" cy="282" rx="112" ry="18" fill="#8a8378"/><path d="M288 282 Q300 380 400 380 Q500 380 512 282 Q400 302 288 282Z" fill="currentColor"/>`;
-const SN=[`<rect x="-17" y="-7" width="34" height="14" rx="3" fill="#e9c98a"/>`,`<rect x="-13" y="-13" width="26" height="26" rx="3" fill="#e2ac5a"/><circle cx="-5" cy="-5" r="2" fill="#a06a2a"/><circle cx="5" cy="5" r="2" fill="#a06a2a"/>`,`<circle r="15" fill="#5a3a24"/>`,`<path d="M-16 6 Q0 -12 16 6" stroke="#e07b39" stroke-width="9" fill="none" stroke-linecap="round"/>`,`<ellipse rx="19" ry="11" fill="#f2d06b"/>`];
+const SN=[`<rect x="-17" y="-7" width="34" height="14" rx="3" fill="#e9c98a"/>`,`<rect x="-13" y="-13" width="26" height="26" rx="3" fill="#e2ac5a"/><circle cx="-5" cy="-5" r="2" fill="#a06a2a"/><circle cx="5" cy="5" r="2" fill="#a06a2a"/>`,`<circle r="15" fill="#c98b4a"/><circle cx="-5" cy="-4" r="2.6" fill="#3b2414"/><circle cx="5" cy="2" r="2.6" fill="#3b2414"/><circle cx="-2" cy="7" r="2.2" fill="#3b2414"/><circle cx="7" cy="-6" r="2" fill="#3b2414"/>`,`<path d="M-16 6 Q0 -12 16 6" stroke="#e07b39" stroke-width="9" fill="none" stroke-linecap="round"/>`,`<ellipse rx="19" ry="11" fill="#f2d06b"/>`];
 const FLOOR=`<rect x="40" y="50" width="720" height="290" rx="22" fill="#cfc8bb"/><path d="M600 60 V330" stroke="${TC[1]}" stroke-width="6" stroke-dasharray="14 10"/><text x="600" y="44" text-anchor="middle" class="ht" font-size="22">선</text>`;
 const NOTE=`<path d="M0 0 V-34 L18 -40 V-6" stroke="currentColor" stroke-width="4" fill="none"/><ellipse cx="-5" cy="0" rx="8" ry="6" fill="currentColor"/><ellipse cx="13" cy="-6" rx="8" ry="6" fill="currentColor"/>`;
 const BOX=(x,y,w,t,c,d)=>G(x,y,`<rect width="${w}" height="44" rx="12" fill="${c}"/><text x="${w/2}" y="30" text-anchor="middle" class="ht" font-size="22" style="fill:#1b1c1f">${t}</text>`,'pop',d);
