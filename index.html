@@ -162,7 +162,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  <div class="card">
   <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">정답 공개</h3><div class="row"><button id="snAll">모두 공개</button><button id="snShuf">순서 다시 섞기</button></div></div>
   <div id="snacks"></div>
-  <p class="mut" style="font-size:13px;margin:8px 0 0">동그라미를 누르면 하나씩 공개돼요. 정답은 모든 조가 같고, 조마다 순서만 달라요.</p>
+  <p class="mut" style="font-size:13px;margin:8px 0 0">같은 번호의 원은 모든 조가 같은 과자예요. 하나를 누르면 그 번호가 모든 조에서 함께 공개돼요.</p>
  </div>
 </div>
 <div data-cnt="snack"></div>
@@ -641,13 +641,13 @@ $('#cAns').onclick=()=>{gAns=!gAns;if(gAns){clearInterval(TM.climb);beep(990,.15
 $('#cNext').onclick=()=>gGo(gi+1);$('#cPrev').onclick=()=>gGo(gi-1);
 
 /* 2 과자 */
-const snOk=()=>Array.isArray(S.snOrd)&&S.snOrd.length===4&&S.snOrd.every(r=>r.length===SNACKS.length);
-const snShuffle=()=>{S.snOrd=[0,1,2,3].map(()=>shuf(SNACKS.map((_,i)=>i)));S.snOpen=[[],[],[],[]];save()};
-const snR=()=>{if(!snOk())snShuffle();S.snOpen=S.snOpen||[[],[],[],[]];
- $('#snacks').innerHTML=[0,1,2,3].map(t=>`<div class="snrow"><span><i class="dot" style="background:${C[t]}"></i>${T(t)}</span>${S.snOrd[t].map((si,n)=>{const o=S.snOpen[t].includes(n);return `<button class="snack ${o?'open':''}" data-sn="${t}:${n}">${o?SNACKS[si]:n+1}</button>`}).join('')}</div>`).join('');
- const all=S.snOpen.every(r=>r.length===SNACKS.length);$('#snAll').textContent=all?'모두 가리기':'모두 공개'};
-$('#snacks').addEventListener('click',e=>{const b=e.target.closest('[data-sn]');if(!b)return;const[t,n]=b.dataset.sn.split(':').map(Number);const o=S.snOpen[t];const k=o.indexOf(n);k<0?o.push(n):o.splice(k,1);save();snR()});
-$('#snAll').onclick=()=>{const all=S.snOpen.every(r=>r.length===SNACKS.length);S.snOpen=[0,1,2,3].map(()=>all?[]:SNACKS.map((_,i)=>i));save();snR()};
+const snOk=()=>Array.isArray(S.snOrd)&&S.snOrd.length===SNACKS.length&&typeof S.snOrd[0]==='number';
+const snShuffle=()=>{S.snOrd=shuf(SNACKS.map((_,i)=>i));S.snOpen=[];save()};
+const snR=()=>{if(!snOk())snShuffle();if(!Array.isArray(S.snOpen)||Array.isArray(S.snOpen[0]))S.snOpen=[];
+ $('#snacks').innerHTML=[0,1,2,3].map(t=>`<div class="snrow"><span><i class="dot" style="background:${C[t]}"></i>${T(t)}</span>${S.snOrd.map((si,n)=>{const o=S.snOpen.includes(n);return `<button class="snack ${o?'open':''}" data-sn="${n}">${o?SNACKS[si]:n+1}</button>`}).join('')}</div>`).join('');
+ $('#snAll').textContent=S.snOpen.length===SNACKS.length?'모두 가리기':'모두 공개'};
+$('#snacks').addEventListener('click',e=>{const b=e.target.closest('[data-sn]');if(!b)return;const n=+b.dataset.sn,o=S.snOpen,k=o.indexOf(n);k<0?(o.push(n),beep(880,.08)):o.splice(k,1);save();snR()});
+$('#snAll').onclick=()=>{S.snOpen=S.snOpen.length===SNACKS.length?[]:SNACKS.map((_,i)=>i);save();snR()};
 let snArm=0;$('#snShuf').onclick=e=>{if(!snArm){snArm=1;e.target.textContent='한 번 더 누르면 섞기';setTimeout(()=>{snArm=0;e.target.textContent='순서 다시 섞기'},3000);return}snArm=0;e.target.textContent='순서 다시 섞기';snShuffle();snR()};
 
 /* 3 병뚜껑 */
