@@ -643,7 +643,7 @@ $('#snacks').addEventListener('click',e=>{const b=e.target.closest('[data-s]');i
 
 /* 3 병뚜껑 */
 const POOL=['아이언','브론즈','실버','골드','플래티넘','다이아'];
-const caps=()=>{if(!S.caps||S.caps.length!==POOL.length){S.caps=shuf(POOL);S.capOpen=[];save()}
+const caps=()=>{if(!S.caps||S.caps.length!==POOL.length||S.caps.some(c=>!POOL.includes(c))){S.caps=shuf(POOL);S.capOpen=[];save()}
  $('#caps').innerHTML=S.caps.map((c,i)=>{const o=S.capOpen.includes(i);return `<button class="cap ${o?'open':''}" data-cap="${i}">${o?c:i+1}</button>`}).join('')+`<button data-capre style="grid-column:1/-1">병뚜껑 다시 섞기</button>`};
 $('#caps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-capre')){S.caps=null;caps();return}
